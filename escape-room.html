@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Escape Room Auditiva</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(to right, #dbeafe, #ede9fe);
+  text-align:center;
+  padding:40px;
+}
+
+.caja{
+  background:white;
+  max-width:700px;
+  margin:auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+h1{
+  color:#6d28d9;
+}
+
+button{
+  padding:15px 25px;
+  margin:10px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.audio{
+  background:#7c3aed;
+  color:white;
+}
+
+.opcion{
+  background:#dbeafe;
+}
+
+.opcion:hover{
+  background:#bfdbfe;
+}
+
+#mensaje{
+  margin-top:20px;
+  font-size:24px;
+  font-weight:bold;
+  color:#6d28d9;
+}
+
+#nivel{
+  margin-bottom:10px;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="caja">
+
+  <!-- 🔵 PANTALLA INICIO -->
+  <div id="inicio">
+    <h1>🎧 Escape Room Auditiva</h1>
+    <p>Escucha la palabra y elige la correcta.</p>
+    <button class="audio" onclick="empezarJuego()">▶️ Empezar</button>
+  </div>
+
+  <!-- 🟣 JUEGO -->
+  <div id="juego" style="display:none;">
+
+    <h1>🎧 Escape Room Auditiva</h1>
+
+    <div id="nivel"></div>
+    <div id="vidas"></div>
+    <div id="puntos"></div>
+
+    <button class="audio" onclick="escucharPalabra()">🔊 Escuchar palabra</button>
+    <button class="audio" onclick="escucharPalabra()">🔁 Repetir</button>
+
+    <div id="opciones"></div>
+
+    <div id="mensaje"></div>
+
+    <progress id="progreso" value="0" max="10"></progress>
+
+  </div>
+
+</div>
+
+<script>
+const niveles = [
+  {palabra:"Perro", opciones:["Perro","Coche"]},
+  {palabra:"Pelota", opciones:["Pelota","Mesa","Gato"]},
+  {palabra:"Zapato", opciones:["Zapato","Cuchara","Casa","Pera"]},
+  {palabra:"Pito", opciones:["Pato","Pito","Pelo","Palo"]},
+  {palabra:"Tomate", opciones:["Tomate","Chocolate","Tobogán","Camisa"]},
+  {palabra:"Mariposa", opciones:["Mariposa","Pelota","Sol","Pan"]},
+  {palabra:"¿Hace frío?", opciones:["¿Hace frío?","Hace frío","Quiero agua","Vamos fuera"]},
+  {palabra:"El perro corre", opciones:["El perro corre","El gato duerme","La niña salta","El coche pita"]},
+  {palabra:"La casa azul", opciones:["La casa azul","La pelota roja","El árbol verde","El coche negro"]},
+  {palabra:"Helado", opciones:["Pelado","Helado","Lavado","Tejado"]}
+];
+
+let nivelActual = 0;
+let vidas = 3;
+let puntos = 0;
+
+function empezarJuego(){
+  document.getElementById("inicio").style.display = "none";
+  document.getElementById("juego").style.display = "block";
+  cargarNivel();
+}
+
+function cargarNivel(){
+  document.getElementById("nivel").innerHTML =
+    "Nivel " + (nivelActual + 1) + " / " + niveles.length;
+
+  document.getElementById("vidas").innerHTML =
+    "❤️ Vidas: " + vidas;
+
+  document.getElementById("puntos").innerHTML =
+    "⭐ Puntos: " + puntos;
+
+  document.getElementById("mensaje").innerHTML = "";
+
+  document.getElementById("progreso").value = nivelActual;
+
+  const contenedor = document.getElementById("opciones");
+  contenedor.innerHTML = "";
+
+  niveles[nivelActual].opciones.forEach(opcion => {
+    let boton = document.createElement("button");
+    boton.innerHTML = opcion;
+    boton.className = "opcion";
+    boton.onclick = () => comprobar(opcion);
+    contenedor.appendChild(boton);
+  });
+}
+
+function escucharPalabra(){
+  const palabra = niveles[nivelActual].palabra;
+  const voz = new SpeechSynthesisUtterance(palabra);
+  voz.lang = "es-ES";
+  speechSynthesis.speak(voz);
+}
+
+function comprobar(opcion){
+  if(opcion === niveles[nivelActual].palabra){
+    puntos += 10;
+    document.getElementById("mensaje").innerHTML =
+      "✅ Correcto +10 puntos";
+    nivelActual++;
+    if(nivelActual < niveles.length){
+      setTimeout(cargarNivel, 1200);
+    } else {
+      setTimeout(finalJuego, 1200);
+    }
+  } else {
+    vidas--;
+    document.getElementById("mensaje").innerHTML =
+      "❌ Incorrecto";
+    if(vidas === 0){
+      document.getElementById("juego").innerHTML =
+        "<h1>💀 GAME OVER</h1><p>Te quedaste sin vidas</p>";
+      return;
+    }
+    setTimeout(cargarNivel, 1200);
+  }
+}
+
+function finalJuego(){
+  document.querySelector(".caja").innerHTML = `
+    <h1>🏆 ¡ESCAPE COMPLETADO!</h1>
+    <p>Has terminado el juego</p>
+    <p>⭐ Puntos: ${puntos}</p>
+    <p>✔ Memoria auditiva<br>✔ Atención<br>✔ Comprensión</p>
+  `;
+}
+</script>
+
+</body>
+</html>
